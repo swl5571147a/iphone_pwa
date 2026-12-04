@@ -12,6 +12,9 @@
   const el = App.dom.el;
   const db = App.db;
 
+  // 换音色时念这一句供试听
+  const PREVIEW_TEXT = 'WordCards';
+
   function goHome() {
     App.router.go('/');
   }
@@ -194,8 +197,17 @@
     });
     select.value = current || '';
 
-    select.addEventListener('change', function () {
-      db.put('meta', { key: 'voiceURI', value: select.value }).catch(function () {});
+    select.addEventListener('change', async function () {
+      const uri = select.value;
+      db.put('meta', { key: 'voiceURI', value: uri }).catch(function () {});
+
+      // 选完立刻用这个音色念一遍，方便对比。改动就在这次手势里，iOS 也放行。
+      let rate = 1.0;
+      try {
+        const r = await db.get('meta', 'speechRate');
+        if (r && typeof r.value === 'number') rate = App.speech.clampRate(r.value);
+      } catch (e) {}
+      App.speech.speak(PREVIEW_TEXT, { rate: rate, voiceURI: uri });
     });
 
     return el('div', { class: 'settings-row settings-row-plain settings-row-pick' }, [
