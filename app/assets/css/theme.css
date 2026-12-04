@@ -1,59 +1,54 @@
 /* ============================================================
-   theme.css — 主题变量与基础排版
-   规则：这里只放全局变量、重置、通用排版。
-        单页专属样式放各功能自己的 CSS，不要堆在这里。
+   WordCards 主题与基础样式
+   极简、浅色为默认，深色由 html[data-theme="dark"] 手动切换。
+   这里只放全局 token、布局骨架与通用组件。
    ============================================================ */
 
 :root {
-  /* 颜色 */
+  /* 色板 —— 浅色 */
   --bg: #f7f7f8;
-  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --field: #f2f2f7;
   --text: #1c1c1e;
-  --text-secondary: #6b6b70;
-  --text-tertiary: #9a9aa0;
-  --line: #e5e5ea;
-  --accent: #0a84ff;
+  --text-2: #8e8e93;
+  --text-3: #c7c7cc;
+  --line: #e9e9ee;
+  --accent: #8b8bd6;
+  --accent-soft: #eeeef9;
   --danger: #ff3b30;
-  --success: #34c759;
-
-  /* 圆角与阴影 */
-  --radius-s: 8px;
-  --radius-m: 12px;
-  --radius-l: 16px;
+  --overlay: rgba(0, 0, 0, 0.28);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
 
-  /* 间距 */
-  --gap-xs: 4px;
+  /* 间距与圆角 */
   --gap-s: 8px;
   --gap-m: 16px;
   --gap-l: 24px;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
 
-  /* 安全区（iPhone 刘海与底部横条） */
+  /* 安全区 */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
 
-  /* 字号 */
-  --fs-title: 20px;
-  --fs-body: 16px;
-  --fs-note: 14px;
-  --fs-small: 13px;
-
-  color-scheme: light dark;
+  --header-h: 44px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --bg-elevated: #1c1c1e;
-    --text: #f2f2f7;
-    --text-secondary: #a1a1a8;
-    --text-tertiary: #6b6b70;
-    --line: #2c2c2e;
-    --accent: #0a84ff;
-    --shadow-card: none;
-  }
+html[data-theme="dark"] {
+  --bg: #000000;
+  --bg-card: #1c1c1e;
+  --field: #2c2c2e;
+  --text: #f2f2f7;
+  --text-2: #8e8e93;
+  --text-3: #48484a;
+  --line: #2c2c2e;
+  --accent: #a5a5e0;
+  --accent-soft: #2a2a3d;
+  --danger: #ff453a;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --shadow-card: none;
 }
 
 * {
@@ -73,15 +68,15 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
     "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  font-size: var(--fs-body);
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  /* 防止 iOS 横屏时字号被自动放大 */
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
 }
 
-/* 整体骨架：撑满可视高度，并避开安全区 */
+/* ---------- 骨架 ---------- */
+
 .app {
   display: flex;
   flex-direction: column;
@@ -92,92 +87,436 @@ body {
 }
 
 .app-header {
-  padding: calc(var(--safe-top) + 20px) var(--gap-m) var(--gap-m);
-  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: calc(var(--header-h) + var(--safe-top));
+  padding-top: var(--safe-top);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
 }
 
 .app-title {
   margin: 0;
-  font-size: var(--fs-title);
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  max-width: 60vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.app-subtitle {
-  margin: var(--gap-xs) 0 0;
-  font-size: var(--fs-small);
-  color: var(--text-tertiary);
+.header-btn {
+  position: absolute;
+  top: var(--safe-top);
+  height: var(--header-h);
+  min-width: 44px;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.header-btn[hidden] {
+  display: none;
+}
+
+#btnBack {
+  left: 0;
+  padding-left: 16px;
+  justify-content: flex-start;
+}
+
+.header-btn-action {
+  right: 0;
+  padding-right: 16px;
+  justify-content: flex-end;
 }
 
 .app-main {
   flex: 1;
-  padding: 0 var(--gap-m) var(--gap-m);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-m);
+  padding-bottom: calc(var(--gap-l) + var(--safe-bottom));
 }
 
-.app-footer {
-  padding: var(--gap-s) var(--gap-m) calc(var(--safe-bottom) + var(--gap-s));
-  text-align: center;
-  font-size: var(--fs-small);
-  color: var(--text-tertiary);
+/* ---------- 列表 ---------- */
+
+.page {
+  padding-top: var(--gap-s);
 }
 
-.card {
-  background: var(--bg-elevated);
+.list {
+  margin: 0 var(--gap-m);
+  background: var(--bg-card);
   border-radius: var(--radius-l);
-  padding: var(--gap-m);
+  overflow: hidden;
   box-shadow: var(--shadow-card);
 }
 
-.card-title {
-  margin: 0 0 var(--gap-s);
-  font-size: var(--fs-note);
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: none;
-}
-
-.status-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-s);
-  font-size: var(--fs-note);
-}
-
-.status-list li {
+.row {
   display: flex;
   align-items: center;
   gap: var(--gap-s);
+  min-height: 64px;
+  padding: 0 12px 0 16px;
+  cursor: pointer;
+  position: relative;
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.dot-done {
-  background: var(--success);
-}
-
-.dot-todo {
+.row + .row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 1px;
   background: var(--line);
 }
 
-.note {
-  margin: 0;
-  font-size: var(--fs-note);
-  color: var(--text-secondary);
+.row:active {
+  background: var(--field);
 }
 
-/* 长按文本不触发 iOS 的选中与放大菜单（调试期可按需移除） */
-.app-header {
-  -webkit-user-select: none;
-  user-select: none;
+.row-main {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.row-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.row-more {
+  width: 36px;
+  height: 44px;
+  flex: none;
+  background: none;
+  border: none;
+  color: var(--text-2);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+
+.row-more:active {
+  background: var(--field);
+}
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-top: 1.5px solid var(--text-3);
+  border-right: 1.5px solid var(--text-3);
+  transform: rotate(45deg);
+  margin-right: 2px;
+}
+
+/* ---------- 空状态 ---------- */
+
+.empty {
+  padding: 24vh var(--gap-l) 0;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 17px;
+  color: var(--text-2);
+}
+
+.empty-sub {
+  margin-top: var(--gap-s);
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+/* ---------- 遮罩层 ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.overlay.show {
+  opacity: 1;
+}
+
+.overlay-bottom {
+  align-items: flex-end;
+}
+
+/* ---------- 对话框 ---------- */
+
+.dialog {
+  width: min(280px, 78vw);
+  background: var(--bg-card);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 0.18s ease;
+}
+
+.overlay.show .dialog {
+  transform: scale(1);
+}
+
+.dialog-body {
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.dialog-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dialog-msg {
+  margin-top: var(--gap-s);
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+.dialog-actions {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+
+.dialog-actions .btn {
+  flex: 1;
+  height: 48px;
+  border-radius: 0;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.dialog-actions .btn + .btn {
+  border-left: 1px solid var(--line);
+}
+
+.dialog-actions .btn-primary {
+  color: var(--accent);
+}
+
+.dialog-actions .btn-danger {
+  color: var(--danger);
+}
+
+/* ---------- 底部面板 ---------- */
+
+.sheet {
+  width: 100%;
+  background: var(--bg);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  padding: 8px var(--gap-m) calc(16px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform 0.2s ease;
+}
+
+.overlay.show .sheet {
+  transform: translateY(0);
+}
+
+.sheet-title {
+  padding: 10px 0 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.field-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 17px;
+  font-family: inherit;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.field-input::placeholder {
+  color: var(--text-3);
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: var(--gap-m);
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+}
+
+.btn-primary:disabled,
+.btn-danger:disabled {
+  background: var(--field);
+  color: var(--text-3);
+  opacity: 1;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  flex: 1;
+}
+
+.btn-ghost {
+  background: var(--field);
+  color: var(--text);
+  flex: 1;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+  flex: 1;
+}
+
+/* ---------- 操作菜单 ---------- */
+
+.action-group {
+  background: var(--bg-card);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.action-item {
+  display: block;
+  width: 100%;
+  height: 52px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  font-family: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.action-item:last-child {
+  border-bottom: none;
+}
+
+.action-item:active {
+  background: var(--field);
+}
+
+.action-item.danger {
+  color: var(--danger);
+}
+
+.action-cancel {
+  margin-top: var(--gap-s);
+  background: var(--bg-card);
+  border-radius: var(--radius-m);
+  border: none;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---------- 轻提示 ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(56px + var(--safe-bottom));
+  transform: translate(-50%, 8px);
+  max-width: 78vw;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 预览模式提示条 ---------- */
+
+.preview-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  padding: calc(var(--safe-top) + 4px) 12px 4px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.preview-bar[hidden] {
+  display: none;
+}
+
+/* 预览条是 fixed 的，页面整体下移，避免压住标题 */
+body.preview-mode .app {
+  padding-top: calc(var(--safe-top) + 20px);
 }

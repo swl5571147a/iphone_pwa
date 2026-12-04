@@ -1,7 +1,7 @@
 {
-  "name": "MyApp",
-  "short_name": "MyApp",
-  "description": "个人自用的本地数据应用",
+  "name": "WordCards",
+  "short_name": "WordCards",
+  "description": "看图记单词：分组、章节与条目，全部数据只存在本机",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
