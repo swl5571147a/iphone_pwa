@@ -52,6 +52,8 @@
     window.addEventListener('touchstart', function (e) {
       if (loading || e.touches.length !== 1) return;
       if (window.scrollY > 0) return;
+      // 播放页往下拉是「暂停/继续」，不能触发刷新
+      if (document.body.classList.contains('playing')) return;
       // 弹层（编辑页、面板、对话框）打开时不抢手势
       if (document.querySelector('.fullscreen, .overlay')) return;
       startX = e.touches[0].clientX;

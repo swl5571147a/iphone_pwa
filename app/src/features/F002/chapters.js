@@ -105,8 +105,9 @@
       App.ui.toast('该章节还没有数据，先添加几条');
       return;
     }
-    // F004 尚未实现
-    App.ui.toast('学习播放（F004）开发中');
+    // 必须在这次点击里解锁音频，否则 iOS 后面不让出声
+    App.sound.unlock();
+    App.router.go('/play/' + encodeURIComponent(row.chapter.id));
   }
 
   async function openCreate(group) {

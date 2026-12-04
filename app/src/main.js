@@ -2,7 +2,7 @@
   'use strict';
   window.App = window.App || {};
 
-  App.VERSION = '0.1.0';
+  App.VERSION = '0.2.0';
   App.APP_NAME = 'WordCards';
 
   const THEME_COLOR = { light: '#F7F7F8', dark: '#000000' };
@@ -64,9 +64,15 @@
     App.router.register('/', App.features.groups.render);
     App.router.register('/g/:groupId', App.features.chapters.render);
     App.router.register('/c/:chapterId', App.features.items.render);
+    App.router.register('/play/:chapterId', App.features.play.render);
     await App.router.start();
 
     App.ui.refresh.init();
+
+    // 第一次触摸就把音频解锁，避免个别入口忘了调用
+    document.addEventListener('touchstart', function () {
+      App.sound.unlock();
+    }, { once: true });
 
     App.theme = { apply: applyTheme };
   }
