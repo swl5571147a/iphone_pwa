@@ -62,6 +62,8 @@
     await seedPreview();
 
     App.router.register('/', App.features.groups.render);
+    App.router.register('/g/:groupId', App.features.chapters.render);
+    App.router.register('/c/:chapterId', App.features.items.render);
     await App.router.start();
 
     App.theme = { apply: applyTheme };

@@ -56,8 +56,7 @@
     return el('div', {
       class: 'row',
       onclick: function () {
-        // F002 尚未实现
-        App.ui.toast('章节管理（F002）开发中');
+        App.router.go('/g/' + encodeURIComponent(group.id));
       }
     }, [
       el('div', { class: 'row-main' }, [
