@@ -46,7 +46,7 @@
         ])
       ], '默认浅色。这里选什么就用什么，不跟随系统。'),
 
-      section('朗读', [
+      section('朗读与节奏', [
         el('div', { class: 'settings-row settings-row-plain' }, [
           el('div', { class: 'settings-row-main' }, [
             el('div', { class: 'settings-row-title', text: '朗读' }),
@@ -54,9 +54,27 @@
           ]),
           voiceSwitch(voice.on)
         ]),
-        rateBlock(voice.rate)
+        voiceRow(voice.voiceURI),
+        sliderBlock({
+          title: '语速',
+          min: App.speech.RATE_MIN,
+          max: App.speech.RATE_MAX,
+          step: 0.05,
+          value: voice.rate,
+          format: function (v) { return v.toFixed(2) + '×'; },
+          save: function (v) { db.put('meta', { key: 'speechRate', value: v }).catch(function () {}); }
+        }),
+        sliderBlock({
+          title: '读完单词后停顿',
+          min: 1,
+          max: 8,
+          step: 0.5,
+          value: voice.hold,
+          format: function (v) { return v.toFixed(1) + ' 秒'; },
+          save: function (v) { db.put('meta', { key: 'holdSec', value: v }).catch(function () {}); }
+        })
       ], App.speech.available()
-        ? '用系统语音读英文，不联网。关掉后就是纯计时模式。'
+        ? '用系统语音读英文，不联网。关掉朗读后就是纯计时模式。'
         : '这台设备没有可用的语音，朗读会一直不生效。'),
 
       section('存储', [
@@ -124,13 +142,19 @@
   async function speechPrefs() {
     let on = true;
     let rate = 1.0;
+    let hold = 3.0;
+    let voiceURI = '';
     try {
       const rec = await db.get('meta', 'speech');
       if (rec && rec.value === false) on = false;
       const r = await db.get('meta', 'speechRate');
       if (r && typeof r.value === 'number') rate = App.speech.clampRate(r.value);
+      const h = await db.get('meta', 'holdSec');
+      if (h && typeof h.value === 'number') hold = Math.min(8, Math.max(1, h.value));
+      const v = await db.get('meta', 'voiceURI');
+      if (v && typeof v.value === 'string') voiceURI = v.value;
     } catch (e) {}
-    return { on: on, rate: rate };
+    return { on: on, rate: rate, hold: hold, voiceURI: voiceURI };
   }
 
   function voiceSwitch(initial) {
@@ -158,39 +182,65 @@
     return sw;
   }
 
-  function rateBlock(initial) {
-    let value = initial;
+  // 音色：列系统里可用的英文语音，选完立即能听出来
+  function voiceRow(current) {
+    const list = App.speech.listVoices();
 
-    const label = el('span', { class: 'rate-value', text: value.toFixed(2) + '×' });
+    const select = el('select', { class: 'voice-select', 'aria-label': '音色' });
+    select.appendChild(el('option', { value: '', text: '自动（系统默认）' }));
+    list.forEach(function (v) {
+      const label = v.name + (v.lang ? ' · ' + v.lang : '');
+      select.appendChild(el('option', { value: v.voiceURI, text: label }));
+    });
+    select.value = current || '';
+
+    select.addEventListener('change', function () {
+      db.put('meta', { key: 'voiceURI', value: select.value }).catch(function () {});
+    });
+
+    return el('div', { class: 'settings-row settings-row-plain settings-row-pick' }, [
+      el('div', { class: 'settings-row-main' }, [
+        el('div', { class: 'settings-row-title', text: '音色' }),
+        el('div', {
+          class: 'settings-row-sub',
+          text: list.length ? '共 ' + list.length + ' 个可用语音' : '系统里还没有英文语音'
+        })
+      ]),
+      select
+    ]);
+  }
+
+  function sliderBlock(opts) {
+    let value = opts.value;
+
+    const label = el('span', { class: 'rate-value', text: opts.format(value) });
 
     const slider = el('input', {
       class: 'rate-slider',
       type: 'range',
-      min: String(App.speech.RATE_MIN),
-      max: String(App.speech.RATE_MAX),
-      step: '0.05',
+      min: String(opts.min),
+      max: String(opts.max),
+      step: String(opts.step),
       value: String(value),
-      'aria-label': '语速'
+      'aria-label': opts.title
     });
 
     slider.addEventListener('input', function () {
-      label.textContent = Number(slider.value).toFixed(2) + '×';
+      label.textContent = opts.format(Number(slider.value));
     });
 
     let saveTimer = 0;
     slider.addEventListener('change', function () {
-      value = App.speech.clampRate(slider.value);
-      label.textContent = value.toFixed(2) + '×';
+      value = Number(slider.value);
+      label.textContent = opts.format(value);
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(function () {
-        db.put('meta', { key: 'speechRate', value: value }).catch(function () {});
-      }, 200);
+      saveTimer = setTimeout(function () { opts.save(value); }, 200);
     });
 
     return el('div', { class: 'settings-row settings-row-plain settings-row-block' }, [
       el('div', { class: 'rate-head' }, [
         el('div', { class: 'settings-row-main' }, [
-          el('div', { class: 'settings-row-title', text: '语速' })
+          el('div', { class: 'settings-row-title', text: opts.title })
         ]),
         label
       ]),

@@ -43,6 +43,38 @@
     return en[0];
   }
 
+  function byURI(uri) {
+    if (!uri || !available()) return null;
+    let list = [];
+    try { list = synth.getVoices() || []; } catch (e) { return null; }
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].voiceURI === uri) return list[i];
+    }
+    return null;
+  }
+
+  // 设置页用：只列英文语音，去重后按名字排
+  function listVoices() {
+    if (!available()) return [];
+    let list = [];
+    try { list = synth.getVoices() || []; } catch (e) { return []; }
+    const seen = {};
+    const out = [];
+    list.forEach(function (v) {
+      if ((v.lang || '').toLowerCase().indexOf('en') !== 0) return;
+      if (!v.voiceURI || seen[v.voiceURI]) return;
+      seen[v.voiceURI] = true;
+      out.push({ name: v.name, lang: v.lang, voiceURI: v.voiceURI, local: v.localService !== false });
+    });
+    out.sort(function (a, b) {
+      const al = (a.lang || '').toLowerCase() === 'en-us' ? 0 : 1;
+      const bl = (b.lang || '').toLowerCase() === 'en-us' ? 0 : 1;
+      if (al !== bl) return al - bl;
+      return a.name.localeCompare(b.name);
+    });
+    return out;
+  }
+
   function refreshVoice() {
     voice = pickVoice();
     picked = !!voice;
@@ -111,8 +143,13 @@
         u.rate = targetRate;
         u.pitch = 1;
         u.volume = 1;
-        if (!picked) refreshVoice();
-        if (voice) u.voice = voice;
+        let chosen = null;
+        if (o.voiceURI) chosen = byURI(o.voiceURI);
+        if (!chosen) {
+          if (!picked) refreshVoice();
+          chosen = voice;
+        }
+        if (chosen) u.voice = chosen;
         u.onend = finish;
         u.onerror = finish;
         synth.speak(u);
@@ -128,6 +165,7 @@
     speak: speak,
     cancel: cancel,
     clampRate: clampRate,
+    listVoices: listVoices,
     RATE_MIN: RATE_MIN,
     RATE_MAX: RATE_MAX
   };

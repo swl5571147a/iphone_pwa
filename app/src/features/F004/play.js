@@ -21,7 +21,7 @@
   const db = App.db;
 
   const COUNT_MS = 3000;
-  const HOLD_MS = 3000;
+  const HOLD_DEFAULT_MS = 3000;
   const DING_GAP = 260;      // 叮声 220ms，留一点余量再揭晓
   const QUESTION = 'What is this?';
 
@@ -42,6 +42,8 @@
 
   let speechOn = true;
   let rate = 1.0;
+  let holdMs = HOLD_DEFAULT_MS;
+  let voiceURI = '';
 
   let root = null;
   let imgEl = null;
@@ -123,11 +125,19 @@
   async function loadSpeechPrefs() {
     speechOn = true;
     rate = 1.0;
+    holdMs = HOLD_DEFAULT_MS;
+    voiceURI = '';
     try {
       const on = await db.get('meta', 'speech');
       if (on && on.value === false) speechOn = false;
       const r = await db.get('meta', 'speechRate');
       if (r && typeof r.value === 'number') rate = App.speech.clampRate(r.value);
+      const h = await db.get('meta', 'holdSec');
+      if (h && typeof h.value === 'number') {
+        holdMs = Math.round(Math.min(8, Math.max(1, h.value)) * 1000);
+      }
+      const v = await db.get('meta', 'voiceURI');
+      if (v && typeof v.value === 'string') voiceURI = v.value;
     } catch (e) {}
   }
 
@@ -289,7 +299,7 @@
   async function ask(my) {
     if (my !== epoch) return;
     if (speaking()) {
-      await App.speech.speak(QUESTION, { rate: rate });
+      await App.speech.speak(QUESTION, { rate: rate, voiceURI: voiceURI });
       if (my !== epoch || paused) return;
     }
     beginCountdown(my);
@@ -325,7 +335,7 @@
     if (my !== epoch) return;
     showAnswer();
     if (speaking()) {
-      await App.speech.speak(items[idx].en, { rate: rate });
+      await App.speech.speak(items[idx].en, { rate: rate, voiceURI: voiceURI });
       if (my !== epoch || paused) return;
     }
     beginHold(my);
@@ -334,7 +344,7 @@
   function beginHold(my) {
     if (my !== epoch || paused) return;
     phase = 'hold';
-    remain = HOLD_MS;
+    remain = holdMs;
     startLoop();
   }
 

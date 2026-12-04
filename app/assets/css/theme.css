@@ -1236,3 +1236,22 @@ html[data-theme="dark"] .seg-btn.is-on {
   background: #ffffff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
 }
+
+/* 音色下拉 */
+.settings-row-pick {
+  padding-right: 8px;
+}
+
+.voice-select {
+  flex: none;
+  max-width: 46vw;
+  height: 34px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  text-align: right;
+}
