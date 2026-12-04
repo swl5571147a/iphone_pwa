@@ -25,6 +25,8 @@
   const DING_GAP = 260;      // 叮声 220ms，留一点余量再揭晓
   const QUESTION = 'What is this?';
 
+  const PH_ICON_FOR_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.2 3.2 2.6L16 11l4 3.4"/></svg>';
+
   let chapter = null;
   let items = [];
   let nextChapterId = null;
@@ -47,6 +49,7 @@
 
   let root = null;
   let imgEl = null;
+  let phEl = null;
   let fallbackEl = null;
   let zhEl = null;
   let countEl = null;
@@ -148,11 +151,13 @@
       imgEl.hidden = true;
       fallbackEl.hidden = false;
     });
+    // 没有照片时的占位：有 emoji 就显示大号 emoji，否则显示灰图标
+    phEl = el('div', { class: 'play-img-ph', hidden: 'hidden' });
 
     zhEl = el('div', { class: 'play-zh' });
 
     const card = el('div', { class: 'play-card' }, [
-      el('div', { class: 'play-img-wrap' }, [imgEl, fallbackEl]),
+      el('div', { class: 'play-img-wrap' }, [imgEl, phEl, fallbackEl]),
       zhEl
     ]);
 
@@ -245,6 +250,7 @@
     backBtn.hidden = true;
 
     imgEl.hidden = true;
+    phEl.hidden = true;
     fallbackEl.hidden = true;
     imgEl.removeAttribute('src');
 
@@ -259,8 +265,15 @@
       currentUrl = url;
       imgEl.src = url;
       imgEl.hidden = false;
+    } else if (it.emoji) {
+      phEl.textContent = it.emoji;
+      phEl.classList.add('is-emoji');
+      phEl.hidden = false;
     } else {
-      fallbackEl.hidden = false;
+      App.dom.clear(phEl);
+      phEl.classList.remove('is-emoji');
+      phEl.appendChild(App.dom.icon(PH_ICON_FOR_PLAY));
+      phEl.hidden = false;
     }
 
     preloadNext(i);

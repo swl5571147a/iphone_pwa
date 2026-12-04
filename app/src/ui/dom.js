@@ -34,5 +34,13 @@
     return document.getElementById(id);
   }
 
-  App.dom = { el: el, clear: clear, $id: $id };
+  // 只接受硬编码的 SVG 字符串，用来放占位图标这类固定图形
+  function icon(svg, cls) {
+    const box = document.createElement('span');
+    box.className = cls || 'icon';
+    box.innerHTML = svg;
+    return box;
+  }
+
+  App.dom = { el: el, clear: clear, $id: $id, icon: icon };
 })();

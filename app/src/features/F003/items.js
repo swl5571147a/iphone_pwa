@@ -17,10 +17,17 @@
   const EN_MAX = 40;
   const PH_MAX = 40;
 
+  const ICON_PHOTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.2 3.2 2.6L16 11l4 3.4"/></svg>';
+
   let chapter = null;
+  let suppressClick = false;
 
   function goGroup() {
     App.router.go('/g/' + encodeURIComponent(chapter.groupId));
+  }
+
+  function goImport() {
+    App.router.go('/import/' + encodeURIComponent(chapter.id));
   }
 
   async function render(params) {
@@ -35,7 +42,10 @@
     App.ui.shell.setHeader({
       title: chapter.title,
       back: goGroup,
-      action: { label: '+', handler: function () { openEditor(null); } }
+      actions: [
+        { label: '+', handler: function () { openEditor(null); } },
+        { label: '批量', handler: goImport }
+      ]
     });
 
     await paint();
@@ -51,25 +61,37 @@
     if (!items.length) {
       App.ui.shell.mount(el('div', { class: 'empty' }, [
         el('div', { class: 'empty-title', text: '还没有数据' }),
-        el('div', { class: 'empty-sub', text: '点右上角 + 添加第一条' })
+        el('div', { class: 'empty-sub', text: '右上角「+」逐条添加，或「批量」粘贴一串单词' })
       ]));
       return;
     }
 
     const list = el('div', { class: 'list list-top' });
+    const rows = [];
     items.forEach(function (item) {
-      list.appendChild(buildRow(item));
+      const row = buildRow(item);
+      rows.push({ el: row, item: item });
+      list.appendChild(row);
     });
 
     App.ui.shell.mount(el('div', { class: 'page' }, [
       list,
-      el('div', { class: 'page-foot', text: '共 ' + items.length + ' 条' })
+      el('div', { class: 'page-foot', text: '共 ' + items.length + ' 条 · 长按可拖动排序' })
     ]));
+
+    enableReorder(list, rows);
   }
 
   function buildRow(item) {
     const thumb = el('div', { class: 'row-thumb row-thumb-lg' });
+
+    function showPlaceholder() {
+      App.dom.clear(thumb);
+      thumb.appendChild(el('div', { class: 'thumb-ph' }, [App.dom.icon(ICON_PHOTO)]));
+    }
+
     if (item.thumbAssetId) {
+      showPlaceholder();
       db.get('assets', item.thumbAssetId).then(function (asset) {
         if (!asset || !asset.blob) return;
         const url = URL.createObjectURL(asset.blob);
@@ -78,6 +100,11 @@
         App.dom.clear(thumb);
         thumb.appendChild(img);
       }).catch(function () {});
+    } else if (item.emoji) {
+      App.dom.clear(thumb);
+      thumb.appendChild(el('div', { class: 'row-thumb-emoji', text: item.emoji }));
+    } else {
+      showPlaceholder();
     }
 
     const more = el('button', {
@@ -93,7 +120,11 @@
 
     return el('div', {
       class: 'row row-tall',
-      onclick: function () { openEditor(item); }
+      dataset: { id: item.id },
+      onclick: function () {
+        if (suppressClick) return;
+        openEditor(item);
+      }
     }, [
       thumb,
       el('div', { class: 'row-main' }, [
@@ -102,6 +133,137 @@
       ]),
       more
     ]);
+  }
+
+  // ---------- 长按拖动排序 ----------
+  // 长按 350ms 进入拖动（手指移动超过 8px 就取消），拖动时只移动被拖行，
+  // 松手后按最终位置重排 order，整批写回。
+  function enableReorder(list, rows) {
+    let drag = null;
+    let holdTimer = null;
+
+    function clearMarks() {
+      rows.forEach(function (r) {
+        r.el.classList.remove('drop-target', 'drop-before', 'drop-after');
+      });
+    }
+
+    // 松手后要插到「第几个位置」（已排除被拖行本身）
+    function insertIndexFor(y) {
+      let n = 0;
+      rows.forEach(function (r) {
+        if (r.el === drag.row) return;
+        const box = r.el.getBoundingClientRect();
+        if (box.top + box.height / 2 < y) n++;
+      });
+      return n;
+    }
+
+    function markTarget(index) {
+      clearMarks();
+      const others = rows.filter(function (r) { return r.el !== drag.row; });
+      if (!others.length) return;
+      if (index < others.length) {
+        others[index].el.classList.add('drop-target', 'drop-before');
+      } else {
+        others[others.length - 1].el.classList.add('drop-target', 'drop-after');
+      }
+    }
+
+    function onDown(e) {
+      if (drag) return;
+      const rowEl = e.target.closest ? e.target.closest('.row') : null;
+      if (!rowEl || !list.contains(rowEl)) return;
+      if (e.target.closest('.row-more')) return;
+      const found = rows.find(function (r) { return r.el === rowEl; });
+      if (!found) return;
+
+      drag = { row: rowEl, item: found.item, from: rows.indexOf(found), startY: e.clientY, active: false };
+
+      holdTimer = setTimeout(function () {
+        if (!drag) return;
+        drag.active = true;
+        drag.row.classList.add('dragging');
+        document.body.classList.add('reordering');
+        if (navigator.vibrate) navigator.vibrate(8);
+      }, 350);
+    }
+
+    function onMove(e) {
+      if (!drag) return;
+      const dy = e.clientY - drag.startY;
+
+      if (!drag.active) {
+        if (Math.abs(dy) > 8) cancel();
+        return;
+      }
+
+      if (e.cancelable) e.preventDefault();
+      drag.row.style.transform = 'translateY(' + dy + 'px)';
+
+      drag.to = insertIndexFor(e.clientY);
+      markTarget(drag.to);
+    }
+
+    function cancel() {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (drag && drag.row) {
+        drag.row.classList.remove('dragging');
+        drag.row.style.transform = '';
+      }
+      clearMarks();
+      document.body.classList.remove('reordering');
+      drag = null;
+    }
+
+    async function onUp() {
+      if (!drag) return;
+      const state = drag;
+      if (!state.active) { cancel(); return; }
+
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+
+      const to = typeof state.to === 'number' ? state.to : state.from;
+      const moved = to !== state.from;
+
+      state.row.classList.remove('dragging');
+      state.row.style.transform = '';
+      clearMarks();
+      document.body.classList.remove('reordering');
+      drag = null;
+
+      if (!moved) return;
+
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 450);
+
+      const order = rows.map(function (r) { return r.item; });
+      const picked = order.splice(state.from, 1)[0];
+      order.splice(to, 0, picked);
+
+      try {
+        for (let i = 0; i < order.length; i++) {
+          if (order[i].order === i + 1) continue;
+          await db.put('items', Object.assign({}, order[i], { order: i + 1 }));
+        }
+      } catch (e) {
+        App.ui.toast('排序保存失败');
+      }
+      await paint();
+    }
+
+    list.addEventListener('pointerdown', onDown);
+    list.addEventListener('pointermove', onMove, { passive: false });
+    list.addEventListener('pointerup', onUp);
+    list.addEventListener('pointercancel', cancel);
+    list.addEventListener('pointerleave', function (e) {
+      if (drag && drag.active && e.pointerType === 'mouse') onUp();
+    });
+
+    // iOS 上必须拦掉滚动，否则拖到一半页面跟着滚
+    list.addEventListener('touchmove', function (e) {
+      if (drag && drag.active && e.cancelable) e.preventDefault();
+    }, { passive: false });
   }
 
   async function openActions(item) {
@@ -194,8 +356,7 @@
     }
 
     function refreshSaveState() {
-      const ok = hasImage() &&
-        zhInput.value.trim() && enInput.value.trim() && phInput.value.trim();
+      const ok = zhInput.value.trim() && enInput.value.trim() && phInput.value.trim();
       saveBtn.disabled = !ok || saving;
     }
 
@@ -208,6 +369,10 @@
       db.get('assets', item.thumbAssetId).then(function (asset) {
         if (asset && asset.blob) showPreview(asset.blob);
       }).catch(function () {});
+    } else if (item && item.emoji) {
+      App.dom.clear(pickerHint);
+      pickerHint.appendChild(el('div', { class: 'picker-emoji', text: item.emoji }));
+      pickerHint.appendChild(el('div', { text: '点一下换成照片' }));
     }
 
     fileInput.addEventListener('change', async function () {
@@ -229,7 +394,7 @@
       const zh = zhInput.value.trim();
       const en = enInput.value.trim();
       const phonetic = normalizePhonetic(phInput.value);
-      if (!hasImage() || !zh || !en || !phonetic) return;
+      if (!zh || !en || !phonetic) return;
 
       // 同章节中文名不可重复（编辑时排除自己）
       const siblings = await db.getAllWhere('items', 'by_chapterId', chapter.id);
@@ -272,6 +437,7 @@
           chapterId: chapter.id,
           imageAssetId: imageAssetId,
           thumbAssetId: thumbAssetId,
+          emoji: pendingFile ? '' : ((item && item.emoji) || ''),
           zh: zh,
           en: en,
           phonetic: phonetic
@@ -313,7 +479,7 @@
             el('div', { class: 'form-label', text: '音标' }), phInput
           ])
         ]),
-        el('div', { class: 'form-tip', text: '四个字段都必填。音标不带斜杠也行，保存时会自动补成 /…/。' })
+        el('div', { class: 'form-tip', text: '中文、英文、音标必填；图片可以后补，缺图时卡片显示灰色图标。音标不带斜杠也行，保存时会自动补成 /…/。' })
       ])
     ]);
 

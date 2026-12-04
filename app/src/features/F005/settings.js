@@ -39,6 +39,7 @@
       items: await db.count('items')
     };
     const est = await App.persist.estimate();
+    const px = await pixabayState();
 
     const wrap = el('div', { class: 'page settings' }, [
       section('外观', [
@@ -84,8 +85,9 @@
         ? '用系统语音读英文，不联网。关掉朗读后就是纯计时模式。'
         : '这台设备没有可用的语音，朗读会一直不生效。'),
 
-      section('存储', [
-        el('div', { class: 'settings-row settings-row-plain' }, [
+      section('图片源', pixabayRows(px), '批量添加时用 Pixabay 搜图。一个 Key 每天 100 次搜索；用完可以再添加一个，随时切换。'),
+
+      section('存储', [        el('div', { class: 'settings-row settings-row-plain' }, [
           el('div', { class: 'settings-row-main' }, [
             el('div', { class: 'settings-row-title', text: '本机占用' }),
             el('div', {
@@ -124,6 +126,123 @@
     ]);
 
     App.ui.shell.mount(wrap);
+  }
+
+  // ---------- 图片源（Pixabay Key，可存多个） ----------
+
+  async function pixabayState() {
+    const keys = await App.pxkeys.list();
+    const active = await App.pxkeys.active();
+    const list = [];
+    for (let i = 0; i < keys.length; i++) {
+      list.push({ rec: keys[i], used: await App.pxkeys.usedBy(keys[i].id) });
+    }
+    return {
+      list: list,
+      activeId: active ? active.id : '',
+      total: await App.pxkeys.usedTotal()
+    };
+  }
+
+  function maskKey(k) {
+    const s = String(k || '');
+    return s.slice(0, 9) + '…' + s.slice(-4);
+  }
+
+  function pixabayRows(state) {
+    const rows = [];
+
+    if (!state.list.length) {
+      rows.push(el('div', { class: 'settings-row settings-row-plain' }, [
+        el('div', { class: 'settings-row-main' }, [
+          el('div', { class: 'settings-row-title', text: '还没有 Key' }),
+          el('div', { class: 'settings-row-sub', text: '不配也能用，图片全部用 emoji' })
+        ])
+      ]));
+    }
+
+    state.list.forEach(function (item) {
+      const isActive = item.rec.id === state.activeId;
+      const rec = item.rec;
+      const used = item.used;
+
+      const left = el('div', { class: 'key-main' }, [
+        el('div', { class: 'key-name', text: rec.label || maskKey(rec.key) }),
+        el('div', { class: 'key-sub', text: '今日 ' + used + ' / ' + App.pxkeys.LIMIT + ' · ' + maskKey(rec.key) })
+      ]);
+
+      const del = el('button', {
+        class: 'key-del',
+        type: 'button',
+        text: '删除',
+        onclick: async function (e) {
+          e.stopPropagation();
+          const ok = await App.ui.confirm({
+            title: '删除这个 Key？',
+            message: '删除后不影响已导入的数据。',
+            confirmText: '删除',
+            danger: true
+          });
+          if (!ok) return;
+          await App.pxkeys.remove(rec.id);
+          await render();
+        }
+      });
+
+      const wrap = el('div', {
+        class: 'key-row',
+        role: 'button',
+        onclick: async function () {
+          if (isActive) return;
+          await App.pxkeys.setActive(rec.id);
+          App.ui.toast('已切换到 ' + (rec.label || maskKey(rec.key)));
+          await render();
+        }
+      }, [
+        left,
+        isActive ? el('div', { class: 'key-badge', text: '当前' }) : el('div', { class: 'import-tag', text: '点此切换' }),
+        del
+      ]);
+
+      rows.push(wrap);
+    });
+
+    rows.push(el('div', {
+      class: 'settings-row',
+      role: 'button',
+      tabindex: '0',
+      onclick: async function () {
+        const value = await App.ui.promptText({
+          title: '添加 Pixabay Key',
+          placeholder: '形如 58989992-cc8a23216b2e831b63caa2b93',
+          confirmText: '添加',
+          maxLength: 64
+        });
+        if (!value) return;
+        try {
+          await App.pxkeys.add(value.trim(), '');
+          App.ui.toast('已添加');
+          await render();
+        } catch (e) {
+          App.ui.toast(e.message || '添加失败');
+        }
+      }
+    }, [
+      el('div', { class: 'settings-row-main' }, [
+        el('div', { class: 'settings-row-title', text: '添加 Key' }),
+        el('div', { class: 'settings-row-sub', text: 'pixabay.com 免费注册后可在个人页看到' })
+      ]),
+      el('span', { class: 'chevron' })
+    ]));
+
+    rows.push(el('div', { class: 'settings-row settings-row-plain' }, [
+      el('div', { class: 'settings-row-main' }, [
+        el('div', { class: 'settings-row-title', text: '今日共用' }),
+        el('div', { class: 'settings-row-sub', text: state.list.length ? '所有 Key 合计 ' + state.total + ' 次搜索' : '—' })
+      ])
+    ]));
+
+    return rows;
   }
 
   function section(title, rows, tip) {

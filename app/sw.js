@@ -3,7 +3,7 @@
    策略：网络优先、缓存兜底。带 ?t= 或 cache:'reload' 的请求视为「强制要新的」，
         直接走网络并顺手更新缓存（首页下拉刷新就是靠这个拿到新版本）。 */
 
-const CACHE = 'wordcards-v6';
+const CACHE = 'wordcards-v7';
 
 const SHELL = [
   './',
@@ -21,6 +21,9 @@ const SHELL = [
   './src/core/db.js',
   './src/core/persist.js',
   './src/core/image.js',
+  './src/core/dict.js',
+  './src/core/keys.js',
+  './src/core/photo.js',
   './src/core/sound.js',
   './src/core/speech.js',
   './src/core/zip.js',
@@ -36,6 +39,9 @@ const SHELL = [
   './src/features/F003/items.js',
   './src/features/F004/play.js',
   './src/features/F005/settings.js',
+  './src/features/F006/import.js',
+  './data/dict.json',
+  './data/emoji.json',
   './src/main.js'
 ];
 

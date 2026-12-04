@@ -2,7 +2,7 @@
   'use strict';
   window.App = window.App || {};
 
-  App.VERSION = '0.3.5';
+  App.VERSION = '0.4.0';
   App.APP_NAME = 'WordCards';
 
   const THEME_COLOR = { light: '#F7F7F8', dark: '#000000' };
@@ -74,6 +74,7 @@
     App.router.register('/', App.features.groups.render);
     App.router.register('/g/:groupId', App.features.chapters.render);
     App.router.register('/c/:chapterId', App.features.items.render);
+    App.router.register('/import/:chapterId', App.features.import6.render);
     App.router.register('/play/:chapterId', App.features.play.render);
     App.router.register('/settings', App.features.settings.render);
     await App.router.start();

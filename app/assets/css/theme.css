@@ -1278,3 +1278,381 @@ html[data-theme="dark"] .seg-btn.is-on {
   max-width: 150px;
   text-overflow: ellipsis;
 }
+
+/* ---------- 右上角多动作按钮（F003 单条 / 批量） ---------- */
+
+.header-actions {
+  position: absolute;
+  top: var(--safe-top);
+  right: 0;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+}
+
+.header-action-btn {
+  height: 44px;
+  min-width: 40px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.header-action-btn:active {
+  opacity: 0.5;
+}
+
+.app-title.has-actions {
+  padding-right: 44px;
+}
+
+/* ---------- 缺图占位 ---------- */
+
+.thumb-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--field);
+  color: var(--text-3);
+}
+
+.thumb-ph svg {
+  width: 22px;
+  height: 22px;
+}
+
+.row-thumb .thumb-ph {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* ---------- 拖动排序 ---------- */
+
+.row.dragging {
+  z-index: 30;
+  background: var(--bg-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  border-radius: var(--radius-m);
+  opacity: 0.96;
+}
+
+body.reordering {
+  cursor: grabbing;
+}
+
+body.reordering .row {
+  transition: none;
+}
+
+.row.drop-target::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+.row.drop-after::after {
+  bottom: -1px;
+}
+
+.row.drop-before::after {
+  top: -1px;
+}
+
+/* ---------- 批量导入 ---------- */
+
+.import-page {
+  padding: var(--gap-s) 0 0;
+}
+
+.import-block {
+  margin: 0 var(--gap-m) var(--gap-m);
+  background: var(--bg-card);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.import-textarea {
+  width: 100%;
+  min-height: 210px;
+  padding: 14px 16px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.import-tip {
+  margin: 0 var(--gap-m) var(--gap-m);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.import-tip code {
+  font-family: inherit;
+  color: var(--text);
+  background: var(--field);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.import-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+}
+
+.import-row + .import-row {
+  border-top: 1px solid var(--line);
+}
+
+.import-thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: var(--field);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.import-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.import-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.import-en {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.import-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.import-tag {
+  flex: none;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text-2);
+}
+
+.import-tag.warn {
+  background: #fff3e0;
+  color: #b26a00;
+}
+
+.import-tag.photo {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .import-tag.warn {
+  background: #3a2a10;
+  color: #e0a860;
+}
+
+.import-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  color: var(--text-3);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.import-remove:active {
+  opacity: 0.5;
+}
+
+.import-actions {
+  padding: 0 var(--gap-m) var(--gap-m);
+}
+
+.import-progress {
+  margin: 0 var(--gap-m) var(--gap-m);
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.import-bar {
+  margin-top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--field);
+  overflow: hidden;
+}
+
+.import-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* ---------- 设置页：图片源 ---------- */
+
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.key-row + .key-row {
+  border-top: 1px solid var(--line);
+}
+
+.key-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.key-name {
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.key-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.key-badge {
+  flex: none;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.key-del {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-size: 14px;
+  padding: 6px;
+  cursor: pointer;
+}
+
+/* ---------- 播放页 / 编辑器 / 列表：emoji 与缺图占位 ---------- */
+
+.play-img-ph {
+  width: min(62vw, 260px);
+  height: min(62vw, 260px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-l);
+  background: var(--field);
+  color: var(--text-3);
+}
+
+.play-img-ph svg {
+  width: 64px;
+  height: 64px;
+}
+
+.play-img-ph.is-emoji {
+  background: none;
+  font-size: min(34vw, 150px);
+  line-height: 1;
+}
+
+.row-thumb-emoji {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.picker-emoji {
+  font-size: 64px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.import-btn {
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-btn:active {
+  opacity: 0.85;
+}
