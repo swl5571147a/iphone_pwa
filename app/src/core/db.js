@@ -200,6 +200,18 @@
     return Object.assign({}, v);
   }
 
+  // 清空某个仓库（导入备份前用）
+  async function clear(name) {
+    if (!SCHEMA[name]) throw new Error('未知的仓库: ' + name);
+    if (!idb) { mem()[name].clear(); return; }
+    await req(store(name, 'readwrite').clear());
+  }
+
+  async function clearAll() {
+    const names = Object.keys(SCHEMA);
+    for (let i = 0; i < names.length; i++) await clear(names[i]);
+  }
+
   // 全量快照，备份专用。新增仓库时必须同步加进来。
   async function dumpAll() {
     const out = {};
@@ -225,6 +237,7 @@
     nextOrder: nextOrder,
     sortByOrder: sortByOrder,
     dumpAll: dumpAll,
+    clearAll: clearAll,
     uuid: uuid,
     nowISO: nowISO,
     isMemory: function () { return !idb; }

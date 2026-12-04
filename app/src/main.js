@@ -2,7 +2,7 @@
   'use strict';
   window.App = window.App || {};
 
-  App.VERSION = '0.2.0';
+  App.VERSION = '0.3.0';
   App.APP_NAME = 'WordCards';
 
   const THEME_COLOR = { light: '#F7F7F8', dark: '#000000' };
@@ -23,6 +23,16 @@
     const bar = App.dom.$id('previewBar');
     if (bar) bar.hidden = false;
     document.body.classList.add('preview-mode');
+  }
+
+  // Service Worker 只在 https / localhost 下注册；file:// 与预览模式直接跳过
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' &&
+      location.hostname !== '127.0.0.1') return;
+    navigator.serviceWorker.register('./sw.js').catch(function (e) {
+      console.warn('[sw]', e);
+    });
   }
 
   // 预览模式下灌一点样例数据，方便双击 index.html 时看效果（刷新即丢）
@@ -65,9 +75,11 @@
     App.router.register('/g/:groupId', App.features.chapters.render);
     App.router.register('/c/:chapterId', App.features.items.render);
     App.router.register('/play/:chapterId', App.features.play.render);
+    App.router.register('/settings', App.features.settings.render);
     await App.router.start();
 
     App.ui.refresh.init();
+    registerServiceWorker();
 
     // 第一次触摸就把音频解锁，避免个别入口忘了调用
     document.addEventListener('touchstart', function () {

@@ -997,3 +997,133 @@ html[data-theme="dark"] .play-card {
   width: 100%;
   height: 48px;
 }
+
+/* ============================================================
+   F005 设置页
+   ============================================================ */
+
+.list-settings {
+  margin-top: var(--gap-l);
+}
+
+.settings {
+  padding-bottom: calc(var(--gap-l) + var(--safe-bottom));
+}
+
+.settings-section {
+  margin-top: var(--gap-l);
+}
+
+.settings-section:first-child {
+  margin-top: var(--gap-s);
+}
+
+.settings-label {
+  padding: 0 calc(var(--gap-m) + 4px) 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.settings-card {
+  margin: 0 var(--gap-m);
+  background: var(--bg-card);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  min-height: 56px;
+  padding: 10px 14px 10px 16px;
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-row + .settings-row::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.settings-row:active {
+  background: var(--field);
+}
+
+.settings-row-plain {
+  cursor: default;
+}
+
+.settings-row-plain:active {
+  background: none;
+}
+
+.settings-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-row-title {
+  font-size: 17px;
+  color: var(--text);
+}
+
+.settings-row-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+.settings-row-value {
+  flex: none;
+  font-size: 15px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-tip {
+  padding: 8px calc(var(--gap-m) + 4px) 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* 浅色 / 深色 分段控件 */
+.seg {
+  flex: none;
+  display: flex;
+  padding: 2px;
+  background: var(--field);
+  border-radius: 9px;
+}
+
+.seg-btn {
+  min-width: 56px;
+  height: 30px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.seg-btn.is-on {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="dark"] .seg-btn.is-on {
+  background: #48484a;
+  box-shadow: none;
+}
