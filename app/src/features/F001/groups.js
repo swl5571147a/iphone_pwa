@@ -16,6 +16,7 @@
   async function render() {
     App.ui.shell.setHeader({
       title: '分组',
+      gear: function () { App.router.go('/settings'); },
       action: { label: '+', handler: openCreate }
     });
 
@@ -28,10 +29,7 @@
     });
 
     if (!groups.length) {
-      App.ui.shell.mount(el('div', { class: 'page' }, [
-        emptyState(),
-        settingsEntry()
-      ]));
+      App.ui.shell.mount(el('div', { class: 'page' }, [emptyState()]));
       return;
     }
 
@@ -40,23 +38,7 @@
       list.appendChild(row(g, counts[g.id] || 0));
     });
 
-    const wrap = el('div', { class: 'page' }, [list, settingsEntry()]);
-    App.ui.shell.mount(wrap);
-  }
-
-  function settingsEntry() {
-    return el('div', { class: 'list list-settings' }, [
-      el('div', {
-        class: 'row',
-        onclick: function () { App.router.go('/settings'); }
-      }, [
-        el('div', { class: 'row-main' }, [
-          el('div', { class: 'row-title', text: '设置' }),
-          el('div', { class: 'row-sub', text: '外观 · 备份 · 关于' })
-        ]),
-        el('span', { class: 'chevron' })
-      ])
-    ]);
+    App.ui.shell.mount(el('div', { class: 'page' }, [list]));
   }
 
   function row(group, chapterCount) {

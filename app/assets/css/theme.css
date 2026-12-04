@@ -143,6 +143,24 @@ body {
   justify-content: flex-start;
 }
 
+/* 左上角齿轮（仅分组首页显示） */
+.header-btn-gear {
+  left: 0;
+  padding-left: 14px;
+  justify-content: flex-start;
+  color: var(--text);
+}
+
+.header-btn-gear svg {
+  width: 23px;
+  height: 23px;
+  display: block;
+}
+
+.header-btn-gear:active {
+  opacity: 0.5;
+}
+
 .header-btn-action {
   right: 0;
   padding-right: 16px;
@@ -1002,9 +1020,6 @@ html[data-theme="dark"] .play-card {
    F005 设置页
    ============================================================ */
 
-.list-settings {
-  margin-top: var(--gap-l);
-}
 
 .settings {
   padding-bottom: calc(var(--gap-l) + var(--safe-bottom));

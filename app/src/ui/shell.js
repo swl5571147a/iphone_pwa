@@ -12,8 +12,17 @@
       const title = $('appTitle');
       const back = $('btnBack');
       const action = $('btnAction');
+      const gear = $('btnGear');
 
       title.textContent = o.title || 'WordCards';
+
+      if (o.gear) {
+        gear.hidden = false;
+        gear.onclick = o.gear;
+      } else {
+        gear.hidden = true;
+        gear.onclick = null;
+      }
 
       if (o.back) {
         back.hidden = false;
