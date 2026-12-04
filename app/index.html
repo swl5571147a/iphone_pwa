@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MyApp">
+  <meta name="format-detection" content="telephone=no">
+  <title>MyApp</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./assets/css/theme.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="app-header">
+      <h1 class="app-title">MyApp</h1>
+      <p class="app-subtitle">项目骨架就绪</p>
+    </header>
+
+    <main class="app-main">
+      <section class="card">
+        <h2 class="card-title">当前状态</h2>
+        <ul class="status-list">
+          <li><span class="dot dot-done"></span>目录与文档体系</li>
+          <li><span class="dot dot-done"></span>本地静态服务</li>
+          <li><span class="dot dot-todo"></span>IndexedDB 数据层（B-03）</li>
+          <li><span class="dot dot-todo"></span>备份导出 / 导入（B-05）</li>
+          <li><span class="dot dot-todo"></span>PWA 离线能力（B-06）</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">说明</h2>
+        <p class="note">
+          这是占位页面，只用于确认站点能正常访问。<br>
+          业务功能与数据层尚未实现，此页不写入任何数据。
+        </p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>阶段 0 · 骨架</span>
+    </footer>
+  </div>
+
+  <!--
+    脚本加载顺序（传统 script，不用 module —— file:// 下 module 会被 CORS 拦掉）
+
+    待 B-03 起按此顺序追加，先 core 后 ui 最后 features，main.js 收尾：
+      src/core/capability.js     能力探测（决定预览模式 / 正式模式）
+      src/core/db.js             存储实现（IndexedDB / 内存两套）
+      src/core/persist.js
+      src/core/backup.js
+      src/core/restore.js
+      src/ui/components/*.js
+      src/ui/shell.js
+      src/features/Fxxx/*.js
+      src/main.js                启动装配，必须最后
+
+    验收标准：双击 index.html 能正常显示（预览模式），不起服务也不白屏。
+  -->
+</body>
+</html>
