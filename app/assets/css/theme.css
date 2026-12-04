@@ -56,6 +56,11 @@ html[data-theme="dark"] {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* hidden 属性要能压过组件里的 display:flex/block */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -260,6 +265,22 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.row-thumb-lg {
+  width: 56px;
+  height: 56px;
+}
+
+.list-top {
+  margin-top: var(--gap-s);
+}
+
+.page-foot {
+  padding: 20px 0 calc(var(--gap-m) + var(--safe-bottom));
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 /* ---------- 空状态 ---------- */
@@ -543,4 +564,201 @@ body {
 /* 预览条是 fixed 的，页面整体下移，避免压住标题 */
 body.preview-mode .app {
   padding-top: calc(var(--safe-top) + 20px);
+}
+
+/* ---------- 全屏编辑页（条目表单） ---------- */
+
+.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  transform: translateY(100%);
+  transition: transform 0.22s ease;
+}
+
+.fullscreen.show {
+  transform: translateY(0);
+}
+
+.full-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--header-h) + var(--safe-top));
+  padding: var(--safe-top) 12px 0;
+  background: var(--bg);
+}
+
+.full-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.full-btn {
+  min-width: 60px;
+  height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.full-btn-primary {
+  text-align: right;
+  font-weight: 600;
+}
+
+.full-btn:disabled {
+  color: var(--text-3);
+}
+
+.full-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--gap-m);
+}
+
+.picker {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--bg-card);
+  border: 1px dashed var(--line);
+  cursor: pointer;
+}
+
+.picker.has-image {
+  border-color: transparent;
+}
+
+.picker-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.picker-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.picker-plus {
+  font-size: 30px;
+  font-weight: 200;
+  line-height: 1;
+  color: var(--text-3);
+}
+
+.form-card {
+  margin-top: var(--gap-m);
+  background: var(--bg-card);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.form-row:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  width: 64px;
+  flex: none;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.form-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 17px;
+  font-family: inherit;
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: var(--text-3);
+}
+
+.form-tip {
+  margin-top: var(--gap-m);
+  padding: 0 4px calc(var(--gap-m) + var(--safe-bottom));
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* ---------- 下拉刷新 ---------- */
+
+.app {
+  transition: transform 0.2s ease;
+}
+
+.app.pulling {
+  transition: none;
+}
+
+.ptr {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px);
+  left: 0;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.ptr-icon {
+  display: inline-block;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.ptr.loading .ptr-icon {
+  animation: ptr-spin 0.9s linear infinite;
+  transition: none;
+}
+
+@keyframes ptr-spin {
+  to { transform: rotate(360deg); }
 }

@@ -66,6 +66,8 @@
     App.router.register('/c/:chapterId', App.features.items.render);
     await App.router.start();
 
+    App.ui.refresh.init();
+
     App.theme = { apply: applyTheme };
   }
 
