@@ -2,7 +2,7 @@
   'use strict';
   window.App = window.App || {};
 
-  App.VERSION = '0.3.1';
+  App.VERSION = '0.3.2';
   App.APP_NAME = 'WordCards';
 
   const THEME_COLOR = { light: '#F7F7F8', dark: '#000000' };

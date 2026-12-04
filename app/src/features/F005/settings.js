@@ -28,6 +28,7 @@
     App.ui.shell.setHeader({ title: '设置', back: goHome });
 
     const theme = await currentTheme();
+    const voice = await speechPrefs();
     const counts = {
       groups: await db.count('groups'),
       chapters: await db.count('chapters'),
@@ -44,6 +45,19 @@
           segmented(theme)
         ])
       ], '默认浅色。这里选什么就用什么，不跟随系统。'),
+
+      section('朗读', [
+        el('div', { class: 'settings-row settings-row-plain' }, [
+          el('div', { class: 'settings-row-main' }, [
+            el('div', { class: 'settings-row-title', text: '朗读' }),
+            el('div', { class: 'settings-row-sub', text: '先读提问，揭晓时读单词' })
+          ]),
+          voiceSwitch(voice.on)
+        ]),
+        rateBlock(voice.rate)
+      ], App.speech.available()
+        ? '用系统语音读英文，不联网。关掉后就是纯计时模式。'
+        : '这台设备没有可用的语音，朗读会一直不生效。'),
 
       section('存储', [
         el('div', { class: 'settings-row settings-row-plain' }, [
@@ -104,6 +118,83 @@
         opts.sub ? el('div', { class: 'settings-row-sub', text: opts.sub }) : null
       ]),
       el('span', { class: 'chevron' })
+    ]);
+  }
+
+  async function speechPrefs() {
+    let on = true;
+    let rate = 1.0;
+    try {
+      const rec = await db.get('meta', 'speech');
+      if (rec && rec.value === false) on = false;
+      const r = await db.get('meta', 'speechRate');
+      if (r && typeof r.value === 'number') rate = App.speech.clampRate(r.value);
+    } catch (e) {}
+    return { on: on, rate: rate };
+  }
+
+  function voiceSwitch(initial) {
+    let on = initial;
+
+    const knob = el('span', { class: 'switch-knob' });
+    const sw = el('button', {
+      class: 'switch' + (on ? ' is-on' : ''),
+      type: 'button',
+      role: 'switch',
+      'aria-checked': on ? 'true' : 'false',
+      'aria-label': '朗读',
+      onclick: async function (e) {
+        e.stopPropagation();
+        on = !on;
+        sw.classList.toggle('is-on', on);
+        sw.setAttribute('aria-checked', on ? 'true' : 'false');
+        try {
+          await db.put('meta', { key: 'speech', value: on });
+        } catch (err) {}
+        if (!on) App.speech.cancel();
+      }
+    }, [knob]);
+
+    return sw;
+  }
+
+  function rateBlock(initial) {
+    let value = initial;
+
+    const label = el('span', { class: 'rate-value', text: value.toFixed(2) + '×' });
+
+    const slider = el('input', {
+      class: 'rate-slider',
+      type: 'range',
+      min: String(App.speech.RATE_MIN),
+      max: String(App.speech.RATE_MAX),
+      step: '0.05',
+      value: String(value),
+      'aria-label': '语速'
+    });
+
+    slider.addEventListener('input', function () {
+      label.textContent = Number(slider.value).toFixed(2) + '×';
+    });
+
+    let saveTimer = 0;
+    slider.addEventListener('change', function () {
+      value = App.speech.clampRate(slider.value);
+      label.textContent = value.toFixed(2) + '×';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        db.put('meta', { key: 'speechRate', value: value }).catch(function () {});
+      }, 200);
+    });
+
+    return el('div', { class: 'settings-row settings-row-plain settings-row-block' }, [
+      el('div', { class: 'rate-head' }, [
+        el('div', { class: 'settings-row-main' }, [
+          el('div', { class: 'settings-row-title', text: '语速' })
+        ]),
+        label
+      ]),
+      slider
     ]);
   }
 

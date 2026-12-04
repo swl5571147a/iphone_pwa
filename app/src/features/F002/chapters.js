@@ -105,8 +105,10 @@
       App.ui.toast('该章节还没有数据，先添加几条');
       return;
     }
-    // 必须在这次点击里解锁音频，否则 iOS 后面不让出声
+    // 必须在这次点击里解锁音频：音效要 AudioContext，语音要 speechSynthesis，
+    // iOS 下两者都只有在用户手势里第一次调用才算数
     App.sound.unlock();
+    App.speech.unlock();
     App.router.go('/play/' + encodeURIComponent(row.chapter.id));
   }
 
