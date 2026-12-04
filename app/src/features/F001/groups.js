@@ -16,7 +16,11 @@
   async function render() {
     App.ui.shell.setHeader({
       title: '分组',
-      gear: function () { App.router.go('/settings'); },
+      gear: function () {
+        // 顺手把手势里的语音通道打开，设置页才能试听
+        App.speech.unlock();
+        App.router.go('/settings');
+      },
       action: { label: '+', handler: openCreate }
     });
 

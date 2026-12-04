@@ -1255,3 +1255,26 @@ html[data-theme="dark"] .seg-btn.is-on {
   font-family: inherit;
   text-align: right;
 }
+
+.voice-try {
+  flex: none;
+  height: 30px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.voice-try:active {
+  opacity: 0.6;
+}
+
+.settings-row-pick .voice-select {
+  max-width: 150px;
+  text-overflow: ellipsis;
+}

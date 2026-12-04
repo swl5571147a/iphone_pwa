@@ -119,10 +119,16 @@
       const o = opts || {};
 
       let done = false;
+      let tries = 0;
+      let started = false;
+      let timer = null;
+      let watchdog = null;
+
       function finish() {
         if (done) return;
         done = true;
         clearTimeout(timer);
+        clearTimeout(watchdog);
         resolve();
       }
 
@@ -131,28 +137,48 @@
       // 看门狗：字符数估算上限，onend 丢了也能往下走。
       // 语速越慢给的时间越长，否则 0.6 倍速时会把单词拦腰打断。
       const cap = Math.max(1500, (String(text).length * 90 + 600) / targetRate);
-      const timer = setTimeout(function () {
-        cancel();
-        finish();
-      }, cap);
 
-      try {
-        cancel();
+      let chosen = null;
+      if (o.voiceURI) chosen = byURI(o.voiceURI);
+      if (!chosen) {
+        if (!picked) refreshVoice();
+        chosen = voice;
+      }
+
+      function emit() {
+        tries += 1;
         const u = new Utterance(String(text));
         u.lang = 'en-US';
         u.rate = targetRate;
         u.pitch = 1;
         u.volume = 1;
-        let chosen = null;
-        if (o.voiceURI) chosen = byURI(o.voiceURI);
-        if (!chosen) {
-          if (!picked) refreshVoice();
-          chosen = voice;
-        }
         if (chosen) u.voice = chosen;
+        u.onstart = function () { started = true; };
         u.onend = finish;
         u.onerror = finish;
-        synth.speak(u);
+        try { synth.speak(u); } catch (e) { finish(); }
+      }
+
+      try {
+        // iOS 上 cancel() 紧接 speak() 会把这个新句子一起丢掉，
+        // 所以只有确实有东西在排队/播放时才 cancel。
+        if (synth.speaking || synth.pending) cancel();
+
+        timer = setTimeout(function () {
+          cancel();
+          finish();
+        }, cap);
+
+        // 兜底：iOS 偶尔会把「手势里的第一句」静默吞掉（synth 既不 speaking 也不 pending）。
+        // 这时补发一次，第二句基本都能出声。
+        watchdog = setTimeout(function () {
+          if (done || started) return;
+          let busy = false;
+          try { busy = synth.speaking || synth.pending; } catch (e) {}
+          if (!busy && tries < 2) emit();
+        }, 450);
+
+        emit();
       } catch (e) {
         finish();
       }

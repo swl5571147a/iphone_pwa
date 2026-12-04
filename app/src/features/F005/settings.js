@@ -32,6 +32,7 @@
 
     const theme = await currentTheme();
     const voice = await speechPrefs();
+    const pref = { rate: voice.rate };
     const counts = {
       groups: await db.count('groups'),
       chapters: await db.count('chapters'),
@@ -57,7 +58,7 @@
           ]),
           voiceSwitch(voice.on)
         ]),
-        voiceRow(voice.voiceURI),
+        voiceRow(voice.voiceURI, pref),
         sliderBlock({
           title: '语速',
           min: App.speech.RATE_MIN,
@@ -65,7 +66,10 @@
           step: 0.05,
           value: voice.rate,
           format: function (v) { return v.toFixed(2) + '×'; },
-          save: function (v) { db.put('meta', { key: 'speechRate', value: v }).catch(function () {}); }
+          save: function (v) {
+            pref.rate = v;
+            db.put('meta', { key: 'speechRate', value: v }).catch(function () {});
+          }
         }),
         sliderBlock({
           title: '读完单词后停顿',
@@ -186,7 +190,7 @@
   }
 
   // 音色：列系统里可用的英文语音，选完立即能听出来
-  function voiceRow(current) {
+  function voiceRow(current, pref) {
     const list = App.speech.listVoices();
 
     const select = el('select', { class: 'voice-select', 'aria-label': '音色' });
@@ -197,17 +201,26 @@
     });
     select.value = current || '';
 
-    select.addEventListener('change', async function () {
-      const uri = select.value;
-      db.put('meta', { key: 'voiceURI', value: uri }).catch(function () {});
+    // 关键：这里到 speak 之间不能有任何 await。
+    // iOS 只认「手势处理函数里同步调起的第一次 speak」，
+    // 中间插一个 await（比如去读语速）手势就没了，于是静默失败。
+    function preview() {
+      App.speech.speak(PREVIEW_TEXT, { rate: pref.rate, voiceURI: select.value });
+    }
 
-      // 选完立刻用这个音色念一遍，方便对比。改动就在这次手势里，iOS 也放行。
-      let rate = 1.0;
-      try {
-        const r = await db.get('meta', 'speechRate');
-        if (r && typeof r.value === 'number') rate = App.speech.clampRate(r.value);
-      } catch (e) {}
-      App.speech.speak(PREVIEW_TEXT, { rate: rate, voiceURI: uri });
+    select.addEventListener('change', function () {
+      db.put('meta', { key: 'voiceURI', value: select.value }).catch(function () {});
+      preview();
+    });
+
+    const tryBtn = el('button', {
+      class: 'voice-try',
+      type: 'button',
+      text: '试听',
+      onclick: function (e) {
+        e.stopPropagation();
+        preview();
+      }
     });
 
     return el('div', { class: 'settings-row settings-row-plain settings-row-pick' }, [
@@ -215,9 +228,10 @@
         el('div', { class: 'settings-row-title', text: '音色' }),
         el('div', {
           class: 'settings-row-sub',
-          text: list.length ? '共 ' + list.length + ' 个可用语音' : '系统里还没有英文语音'
+          text: list.length ? list.length + ' 个可选' : '系统里还没有英文语音'
         })
       ]),
+      tryBtn,
       select
     ]);
   }
